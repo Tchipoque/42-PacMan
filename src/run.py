@@ -16,6 +16,7 @@ from src.pellets import PelletGroup
 from src.sprites import LifeSprites
 from src.text import TextGroup, Text
 from src.highscores import load_highscores, add_highscore
+import time
 
 
 class GameController:
@@ -85,6 +86,7 @@ class GameController:
         self.menu_index = 0
         self.menu_texts = []
         self.instruction_texts = []
+        self.readytimer = time.time()
 
     def loadTitleScreen(self):
         self.title_screen = True
@@ -164,7 +166,7 @@ class GameController:
 
     def savePlayerScore(self):
         """save the players score and return the main menu"""
-
+ 
         self.highscores = add_highscore(
             self.player_name,
             self.score
@@ -279,6 +281,11 @@ class GameController:
 
     def update(self):
         dt = self.clock.tick(60) / 1000.0
+
+        if self.readytimer > 0 and time.time() - self.readytimer >= 2:
+            self.readytimer = -2
+            self.textgroup.hideText()
+            
 
         if not self.title_screen:
             self.textgroup.update(dt)
@@ -782,9 +789,9 @@ class GameController:
 
         self.name_entry_text = Text(
             "",
-            YELLOW,
+            RED,
             200,
-            250,
+            220,
             16
         )
 
