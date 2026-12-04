@@ -1,17 +1,25 @@
+from collections.abc import Sequence
+
+
 class Animator(object):
-    def __init__(self, frames=[], speed=20, loop=True):
+    def __init__(
+        self,
+        frames: Sequence[tuple[int, int]] = [],
+        speed: float = 20,
+        loop: bool = True,
+    ) -> None:
         self.frames = frames
         self.current_frame = 0
         self.speed = speed
         self.loop = loop
-        self.dt = 0
+        self.dt: float = 0
         self.finished = False
 
-    def reset(self):
+    def reset(self) -> None:
         self.current_frame = 0
         self.finished = False
 
-    def update(self, dt):
+    def update(self, dt: float) -> tuple[int, int]:
         if not self.finished:
             self.nextFrame(dt)
         if self.current_frame == len(self.frames):
@@ -23,7 +31,7 @@ class Animator(object):
 
         return self.frames[self.current_frame]
 
-    def nextFrame(self, dt):
+    def nextFrame(self, dt: float) -> None:
         self.dt += dt
         if self.dt >= (1.0 / self.speed):
             self.current_frame += 1

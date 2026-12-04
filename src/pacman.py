@@ -1,12 +1,25 @@
 import pygame
-from pygame.locals import *
+from pygame.locals import K_DOWN, K_LEFT, K_RIGHT, K_UP
+from typing import Any
+
 from src.vector import Vector2
-from src.constants import *
+from src.constants import (
+    DOWN,
+    LEFT,
+    PACMAN,
+    PORTAL,
+    RIGHT,
+    STOP,
+    TILEWIDTH,
+    UP,
+    YELLOW,
+)
 from src.entity import Entity
 from src.sprites import PacmanSprites
 
+
 class Pacman(Entity):
-    def __init__(self, node):
+    def __init__(self, node: Any) -> None:
         Entity.__init__(self, node)
         self.name = PACMAN
         self.directions = {
@@ -17,7 +30,7 @@ class Pacman(Entity):
             RIGHT: Vector2(1, 0)
         }
         self.direction = STOP
-        self.speed = 100 * TILEWIDTH / 16
+        self.speed: float = 100 * TILEWIDTH / 16
         self.normal_speed = self.speed
         self.radius = 10
         self.color = YELLOW
@@ -30,12 +43,10 @@ class Pacman(Entity):
         self.alive = True
         self.sprites = PacmanSprites(self)
 
-
-    def setPosition(self):
+    def setPosition(self) -> None:
         self.position = self.node.position.copy()
 
-
-    def reset(self):
+    def reset(self) -> None:
         Entity.reset(self)
         self.speed = self.normal_speed
         self.direction = LEFT
@@ -44,13 +55,11 @@ class Pacman(Entity):
         self.image = self.sprites.getStartImage()
         self.sprites.reset()
 
-
-    def die(self):
+    def die(self) -> None:
         self.alive = False
         self.direction = STOP
 
-
-    def update(self, dt):
+    def update(self, dt: float) -> None:
         self.sprites.update(dt)
         self.position += self.directions[self.direction] * self.speed * dt
         direction = self.getValidKey()
@@ -77,21 +86,18 @@ class Pacman(Entity):
             if self.oppositeDirection(direction):
                 self.reverseDirection()
 
-
-    def validDirection(self, direction):
+    def validDirection(self, direction: int) -> bool:
         if direction is not STOP:
             if self.node.neighbors[direction] is not None:
                 return True
         return False
 
-
-    def getNewTarget(self, direction):
+    def getNewTarget(self, direction: int) -> Any:
         if self.validDirection(direction):
             return self.node.neighbors[direction]
         return self.node
 
-
-    def getValidKey(self):
+    def getValidKey(self) -> int:
         key_pressed = pygame.key.get_pressed()
 
         if key_pressed[K_UP]:
@@ -105,49 +111,43 @@ class Pacman(Entity):
 
         return STOP
 
-
-    def overshotTarget(self):
+    def overshotTarget(self) -> bool:
         if self.target is not None:
             vec1 = self.target.position - self.node.position
             vec2 = self.position - self.node.position
             node2Target = vec1.magnitudeSquared()
             node2Self = vec2.magnitudeSquared()
-            return node2Self >= node2Target
+            return bool(node2Self >= node2Target)
 
         return False
 
-
-    def reverseDirection(self):
+    def reverseDirection(self) -> None:
         self.direction *= -1
         temp = self.node
         self.node = self.target
         self.target = temp
 
-
-    def oppositeDirection(self, direction):
+    def oppositeDirection(self, direction: int) -> bool:
         if direction is not STOP:
             if direction == self.direction * -1:
                 return True
         return False
 
-
-    def eatPellets(self, pelletList):
+    def eatPellets(self, pelletList: list[Any]) -> Any:
         for pellet in pelletList:
             if self.collideCheck(pellet):
                 return pellet
         return None
 
-
-    def collideGhost(self, ghost):
+    def collideGhost(self, ghost: Any) -> bool:
         return self.collideCheck(ghost)
 
-
-    def collideCheck(self, other):
+    def collideCheck(self, other: Any) -> bool:
         d = self.position - other.position
         dSquared = d.magnitudeSquared()
-        rSquared = (self.collideRadius + other.collideRadius) ** 2
+        rSquared: float = (self.collideRadius + other.collideRadius) ** 2
 
-        if dSquared <= rSquared:
+        if bool(dSquared <= rSquared):
             return True
 
         return False

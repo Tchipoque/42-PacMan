@@ -1,12 +1,45 @@
 import random
 
 import pygame
-from pygame.locals import *
+from pygame.locals import (
+    K_BACKSPACE,
+    K_DOWN,
+    K_ESCAPE,
+    K_f,
+    K_i,
+    K_k,
+    K_l,
+    K_RETURN,
+    K_s,
+    K_SPACE,
+    K_UP,
+    KEYDOWN,
+    QUIT,
+)
 
 from typing import Any
 
 from mazegenerator.mazegenerator import MazeGenerator
-from src.constants import *
+from src.constants import (
+    BLACK,
+    BLUE,
+    FREIGHT,
+    GAMEOVERTXT,
+    GREEN,
+    MAZE_OFFSET_X,
+    MAZE_OFFSET_Y,
+    PAUSETXT,
+    POWERPELLET,
+    READYTXT,
+    RED,
+    SCREENSIZE,
+    SCREENHEIGHT,
+    SPAWN,
+    TILEHEIGHT,
+    TILEWIDTH,
+    WHITE,
+    YELLOW,
+)
 from src.fruit import Fruit
 from src.ghosts import GhostGroup
 from src.nodes import NodeGroup
@@ -24,12 +57,12 @@ class GameController:
         pygame.init()
 
         self.config = config
-        self.max_levels = config.get("max_levels", 10)
-        self.highscores = load_highscores()
+        self.max_levels: int = config.get("max_levels", 10)
+        self.highscores: list[dict[str, Any]] = load_highscores()
         self.show_highscores = False
         self.show_instructions = False
         self.show_cheat_mode = False
-        self.cheat_texts = []
+        self.cheat_texts: list[Text] = []
         self.invincible = False
         self.ghost_frozen = False
         self.speed_boost = False
@@ -42,29 +75,31 @@ class GameController:
                 exit_cell=tuple(config["exit_cell"]),
                 seed=config["seed"],
             )
-            self.maze_grid = self.maze_generator.maze
+            self.maze_grid: list[list[int]] = self.maze_generator.maze
 
         except (ValueError, TypeError, IndexError) as error:
             raise RuntimeError(
                 f"Could not generate maze: {error}"
             ) from error
 
-        self.screen = pygame.display.set_mode(SCREENSIZE, 0, 32)
-        self.background = None
-        self.background_norm = None
-        self.background_flash = None
+        self.screen: pygame.Surface = pygame.display.set_mode(
+            SCREENSIZE, 0, 32
+        )
+        self.background: Any = None
+        self.background_norm: Any = None
+        self.background_flash: Any = None
 
         self.clock = pygame.time.Clock()
-        self.fruit = None
-        self.fruitCaptured = []
+        self.fruit: Fruit | None = None
+        self.fruitCaptured: list[Any] = []
 
         self.pause = Pause(True)
         self.level = 0
         self.lives = 3
         self.score = 0
-        self.used_seeds = set()
-        self.level_time = config.get("level_time", 120)
-        self.time_left = self.level_time
+        self.used_seeds: set[int] = set()
+        self.level_time: float = config.get("level_time", 120)
+        self.time_left: float = self.level_time
         self.player_name = ""
         self.entering_name = False
         self.game_won = False
@@ -74,21 +109,21 @@ class GameController:
 
         self.flashBG = False
         self.flashTime = 0.2
-        self.flashTimer = 0
+        self.flashTimer: float = 0
 
         self.nodes = NodeGroup(self.maze_grid)
 
         self.title_screen = True
-        self.titleText = None
-        self. highscore_title = None
-        self.highscore_texts = []
-        self.menu_options = []
+        self.titleText: Any = None
+        self.highscore_title: Any = None
+        self.highscore_texts: list[Text] = []
+        self.menu_options: list[str] = []
         self.menu_index = 0
-        self.menu_texts = []
-        self.instruction_texts = []
-        self.readytimer = time.time()
+        self.menu_texts: list[Text] = []
+        self.instruction_texts: list[Text] = []
+        self.readytimer: float = time.time()
 
-    def loadTitleScreen(self):
+    def loadTitleScreen(self) -> None:
         self.title_screen = True
         self.setTitleScreenBackground()
 
@@ -144,7 +179,7 @@ class GameController:
             ) / 2
             self.menu_texts.append(text)
 
-    def restartGame(self):
+    def restartGame(self) -> None:
         self.lives = 3
         self.level = 0
         self.pause.paused = True
@@ -164,9 +199,9 @@ class GameController:
 
         self.loadTitleScreen()
 
-    def savePlayerScore(self):
+    def savePlayerScore(self) -> None:
         """save the players score and return the main menu"""
- 
+
         self.highscores = add_highscore(
             self.player_name,
             self.score
@@ -177,7 +212,7 @@ class GameController:
 
         self.restartGame()
 
-    def resetLevel(self):
+    def resetLevel(self) -> None:
         self.pause.paused = True
         self.time_left = self.level_time
         self.textgroup.updateTimer(self.time_left)
@@ -187,7 +222,7 @@ class GameController:
         self.fruit = None
         self.textgroup.showText(READYTXT)
 
-    def nextLevel(self):
+    def nextLevel(self) -> None:
         self.showEntities()
         self.level += 1
 
@@ -199,11 +234,11 @@ class GameController:
         self.startGame()
         self.textgroup.updateLevel(self.level)
 
-    def setTitleScreenBackground(self):
+    def setTitleScreenBackground(self) -> None:
         self.background = pygame.surface.Surface(SCREENSIZE).convert()
         self.background.fill(BLACK)
 
-    def setBackground(self):
+    def setBackground(self) -> None:
         self.background_norm = pygame.surface.Surface(SCREENSIZE).convert()
         self.background_norm.fill(BLACK)
 
@@ -218,7 +253,7 @@ class GameController:
         self.flashBG = False
         self.background = self.background_norm
 
-    def startGame(self):
+    def startGame(self) -> None:
         self.title_screen = False
         self.pause.paused = False
         self.time_left = self.level_time
@@ -279,13 +314,12 @@ class GameController:
         self.ghosts.setSpawnMode()
         self.ghosts.setLevelSpeed(self.level)
 
-    def update(self):
+    def update(self) -> None:
         dt = self.clock.tick(60) / 1000.0
 
         if self.readytimer > 0 and time.time() - self.readytimer >= 2:
             self.readytimer = -2
             self.textgroup.hideText()
-            
 
         if not self.title_screen:
             self.textgroup.update(dt)
@@ -347,11 +381,11 @@ class GameController:
         self.checkEvents()
         self.render()
 
-    def updateScore(self, points):
+    def updateScore(self, points: int) -> None:
         self.score += points
         self.textgroup.updateScore(self.score)
 
-    def checkEvents(self):
+    def checkEvents(self) -> None:
         for event in pygame.event.get():
             if event.type == QUIT:
                 pygame.quit()
@@ -470,7 +504,7 @@ class GameController:
                         self.show_cheat_mode = False
                         self.loadTitleScreen()
 
-    def checkGhostEvents(self):
+    def checkGhostEvents(self) -> None:
         for ghost in self.ghosts:
             if self.pacman.collideGhost(ghost):
                 if ghost.mode.current is FREIGHT:
@@ -514,7 +548,7 @@ class GameController:
                                 func=self.resetLevel,
                             )
 
-    def checkFruitEvents(self):
+    def checkFruitEvents(self) -> None:
         if self.pellets.numEaten in (10, 140):
             if self.fruit is None:
                 self.fruit = Fruit(
@@ -551,7 +585,7 @@ class GameController:
             elif self.fruit.destroy:
                 self.fruit = None
 
-    def checkPelletEvents(self):
+    def checkPelletEvents(self) -> None:
         pellet = self.pacman.eatPellets(self.pellets.pelletList)
 
         if pellet:
@@ -570,15 +604,15 @@ class GameController:
                     func=self.nextLevel,
                 )
 
-    def showEntities(self):
+    def showEntities(self) -> None:
         self.pacman.visible = True
         self.ghosts.show()
 
-    def hideEntities(self):
+    def hideEntities(self) -> None:
         self.pacman.visible = False
         self.ghosts.hide()
 
-    def render(self):
+    def render(self) -> None:
         self.screen.fill(BLACK)
         self.screen.blit(self.background, (0, 0))
 
@@ -633,7 +667,12 @@ class GameController:
         pygame.display.update()
         self.clock.tick(60)
 
-    def render_walls(self, screen, maze_grid, thickness=3):
+    def render_walls(
+        self,
+        screen: pygame.Surface,
+        maze_grid: list[list[int]],
+        thickness: int = 3,
+    ) -> pygame.Surface:
         NORTH, EAST, SOUTH, WEST = 1, 2, 4, 8
 
         for y, row in enumerate(maze_grid):
@@ -687,7 +726,7 @@ class GameController:
 
         return screen
 
-    def showHighscoresScreen(self):
+    def showHighscoresScreen(self) -> None:
         self.show_highscores = True
         self.highscores = load_highscores()
 
@@ -713,7 +752,7 @@ class GameController:
             ) / 2
             self.highscore_texts.append(text)
 
-    def showIntructionsScreen(self):
+    def showIntructionsScreen(self) -> None:
         self.show_instructions = True
 
         instructions = [
@@ -740,7 +779,7 @@ class GameController:
             )
             self.instruction_texts.append(text)
 
-    def showCheatModeScreen(self):
+    def showCheatModeScreen(self) -> None:
         self.show_cheat_mode = True
 
         cheats = [
@@ -767,7 +806,7 @@ class GameController:
             )
             self.cheat_texts.append(text)
 
-    def startNameEntry(self):
+    def startNameEntry(self) -> None:
         """start the player name entry screen"""
 
         self.entering_name = True
@@ -795,7 +834,7 @@ class GameController:
             16
         )
 
-    def showVictoryScreen(self):
+    def showVictoryScreen(self) -> None:
         """Display the victory screen"""
 
         self.title_screen = True
@@ -827,7 +866,7 @@ class GameController:
 if __name__ == "__main__":
     pygame.init()
 
-    game = GameController()
+    game = GameController()  # type: ignore[call-arg]
     game.loadTitleScreen()
 
     while True:

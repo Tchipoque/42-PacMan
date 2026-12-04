@@ -1,6 +1,6 @@
 import random
 from collections import deque
-from typing import Iterator
+from typing import Any, Iterator, Literal
 
 
 class MazeGenerator:
@@ -23,7 +23,7 @@ class MazeGenerator:
                        if 0 <= exit_cell[1] < self._height else self._height-1)
         self._maze: list[list[int]] = []
         self._path: list[list[int]] = []
-        self._shortest_path: str | bool = False
+        self._shortest_path: str | Literal[False] = False
         self.generate(self._seed)
         return None
 
@@ -32,7 +32,7 @@ class MazeGenerator:
         return self._maze
 
     @property
-    def shortest_path(self) -> str | bool:
+    def shortest_path(self) -> str | Literal[False]:
         return self._shortest_path
 
     @property
@@ -120,7 +120,12 @@ class MazeGenerator:
 
     def _get_neighbors(self, x: int,
                        y: int) -> Iterator[tuple[int, int, int, int]]:
-        directions = [(1, 0, 2, 8), (-1, 0, 8, 2), (0, 1, 4, 1), (0, -1, 1, 4)]
+        directions = [
+            (1, 0, 2, 8),
+            (-1, 0, 8, 2),
+            (0, 1, 4, 1),
+            (0, -1, 1, 4),
+        ]
         random.shuffle(directions)
         for dw, dh, code, opp_code in directions:
             nx, ny = x + dw, y + dh
@@ -144,7 +149,7 @@ class MazeGenerator:
         # mazes never hit Python's recursion limit. Each frame keeps its own
         # neighbour generator, which preserves the original lazy evaluation
         # order (and its random side effects) exactly as the recursive version.
-        def _enter(cx, cy, fcode):
+        def _enter(cx: int, cy: int, fcode: int) -> list[Any]:
             self._path[cy][cx] = 1
             non_mutable = self._maze[cy][cx]
             self._maze[cy][cx] = 15 & ~fcode
@@ -165,10 +170,16 @@ class MazeGenerator:
                 stack.pop()
 
     def _find_short_path(self) -> None:
-        # BFS: shortest entry->exit path in O(cells). Robust on looped (braided)
-        # mazes, where the previous depth-first search exploded exponentially.
-        moves = [(0, -1, 1, 'N'), (1, 0, 2, 'E'),
-                 (0, 1, 4, 'S'), (-1, 0, 8, 'W')]   # dx, dy, wall code, letter
+        # BFS finds the shortest entry-to-exit path in O(cells), including
+        # looped mazes where the former depth-first
+        # search took exponential time.
+        # (dx, dy, wall code, letter)
+        moves = [
+            (0, -1, 1, 'N'),
+            (1, 0, 2, 'E'),
+            (0, 1, 4, 'S'),
+            (-1, 0, 8, 'W'),
+        ]
         start = (self._entryx, self._entryy)
         goal = (self._exitx, self._exity)
         prev: dict = {start: None}

@@ -1,51 +1,54 @@
 import math
+from typing import cast
+
 
 class Vector2(object):
-	def __init__(self, x = 0, y = 0):
-		self.x = x
-		self.y = y
-		self.thresh = 0.000001
+    def __init__(self, x: float = 0, y: float = 0) -> None:
+        self.x = x
+        self.y = y
+        self.thresh = 0.000001
 
-	def __add__(self, other):
-		return Vector2(self.x + other.x, self.y + other.y )
+    def __add__(self, other: "Vector2") -> "Vector2":
+        return Vector2(self.x + other.x, self.y + other.y)
 
-	def __sub__(self, other):
-		return Vector2(self.x - other.x, self.y - other.y )
+    def __sub__(self, other: "Vector2") -> "Vector2":
+        return Vector2(self.x - other.x, self.y - other.y)
 
-	def __neg__(self):
-		return Vector2(-self.x, -self.y )
+    def __neg__(self) -> "Vector2":
+        return Vector2(-self.x, -self.y)
 
-	def __mul__(self, scalar: int):
-		return Vector2(self.x * scalar, self.y * scalar )
+    def __mul__(self, scalar: float) -> "Vector2":
+        return Vector2(self.x * scalar, self.y * scalar)
 
-	def __div__(self, scalar: int):
-		if scalar != 0:
-			return Vector2(self.x / float(scalar), self.y / float(scalar) )
-		return None
+    def __div__(self, scalar: float) -> "Vector2 | None":
+        if scalar != 0:
+            return Vector2(self.x / float(scalar), self.y / float(scalar))
+        return None
 
-	def __truediv__(self, scalar: int):
-		return self.__div__(scalar)
+    def __truediv__(self, scalar: float) -> "Vector2 | None":
+        return self.__div__(scalar)
 
-	def __eq__(self, other):
-		if abs(self.x - other.x) < self.thresh:
-			if abs(self.y - other.y) < self.thresh:
-				return True
-		return False
+    def __eq__(self, other: object) -> bool:
+        other_vector = cast(Vector2, other)
+        if abs(self.x - other_vector.x) < self.thresh:
+            if abs(self.y - other_vector.y) < self.thresh:
+                return True
+        return False
 
-	def magnitudeSquared(self):
-		return self.x**2 + self.y**2
+    def magnitudeSquared(self) -> float:
+        return self.x**2 + self.y**2
 
-	def magnitude(self):
-		return math.sqrt(self.magnitudeSquared())
+    def magnitude(self) -> float:
+        return math.sqrt(self.magnitudeSquared())
 
-	def copy(self):
-		return Vector2(self.x, self.y)
+    def copy(self) -> "Vector2":
+        return Vector2(self.x, self.y)
 
-	def asTuple(self):
-		return self.x , self.y
+    def asTuple(self) -> tuple[float, float]:
+        return self.x, self.y
 
-	def asInt(self):
-		return int(self.x) , int(self.y)
+    def asInt(self) -> tuple[int, int]:
+        return int(self.x), int(self.y)
 
-	def __str__(self):
-		return "<" + str(self.x) + ", " + str(self.y) + ">"
+    def __str__(self) -> str:
+        return "<" + str(self.x) + ", " + str(self.y) + ">"
