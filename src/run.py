@@ -523,10 +523,11 @@ class GameController:
                     )
 
                     self.ghosts.updatePoints()
-                    self.pause.setPause(
-                        pauseTime=1,
-                        func=self.showEntities,
-                    )
+                    if not self.pause.paused:
+                        self.pause.setPause(
+                            pauseTime=1,
+                            func=self.showEntities,
+                        )
                     ghost.startSpawn()
 
                 elif ghost.mode.current is not SPAWN and not self.invincible:
@@ -815,7 +816,7 @@ class GameController:
         self.game_won = False
 
         message = "GAME OVER - ENTER YOUR NAME"
-        font = pygame.font.Font("PressStart2P-Regular.ttf", 16)
+        font = pygame.font.Font("assets/PressStart2P-Regular.ttf", 16)
         text_width = font.size(message)[0]
 
         self.name_entry_title = Text(
@@ -843,7 +844,7 @@ class GameController:
         self.player_name = ""
 
         victory_message = "CONGRATULATIONS! YOU WIN!"
-        font = pygame.font.Font("PressStart2P-Regular.ttf", 16)
+        font = pygame.font.Font("assets/PressStart2P-Regular.ttf", 16)
         text_width = font.size(victory_message)[0]
 
         self.name_entry_title = Text(

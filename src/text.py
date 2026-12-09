@@ -39,7 +39,7 @@ class Text():
         self.lifespan = time
         self.label: Any = None
         self.destroy = False
-        self.setupFont("PressStart2P-Regular.ttf")
+        self.setupFont("assets/PressStart2P-Regular.ttf")
         self.createLabel()
 
     def setupFont(self, fontpath: str) -> None:

@@ -56,9 +56,8 @@ class ModeController(object):
             # keep counting the leftover freight time while heading home
             if self.time is not None:
                 self.timer += dt
-            atHome = self.entity.node == self.entity.spawnNode
             expired = self.time is None or self.timer >= self.time
-            if atHome and expired:
+            if expired:
                 self.time = None
                 self.timer = 0
                 self.entity.normalMode()
